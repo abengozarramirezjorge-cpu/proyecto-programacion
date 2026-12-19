@@ -1,0 +1,38 @@
+#include <SPI.h> //librería
+#include <RadioLib.h> //librería
+#define LORA_SCK 5
+#define LORA_MISO 3
+#define LORA_MOSI 6
+#define LORA_CS 7
+#define LORA_DIO1 33
+#define LORA_RST 8
+#define LORA_BUSY 34
+SX1262 radio = new Module(
+ LORA_CS,
+ LORA_DIO1,
+ LORA_RST,
+ LORA_BUSY
+);
+void setup() {
+ Serial.begin(115200);
+ delay(1000);
+ Serial.println("Inicializando LoRa...");
+ SPI.begin(LORA_SCK, LORA_MISO, LORA_MOSI);
+ int estado = radio.begin(868.0);
+ Serial.print("Resultado de inicializacion: ");
+ Serial.println(estado);
+ if (estado == RADIOLIB_ERR_NONE) {
+ Serial.println("LoRa iniciado correctamente");
+ } else {
+ Serial.println("Fallo al inicializar la radio");
+ }
+}
+void loop() {
+ int estado2 = radio.transmit("EMISOR;DATO");
+ if (estado2 == RADIOLIB_ERR_NONE) {
+ Serial.println("enviado");
+ } else {
+ Serial.println("error");
+ }
+ delay(2000);
+}
